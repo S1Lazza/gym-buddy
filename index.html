@@ -121,15 +121,23 @@ textarea{field-sizing:content;min-height:42px}
 .endrow .btn.primary{flex:1}
 .cscreen .whead{position:static;background:none;padding-bottom:4px}
 .cscreen .whead .t{font-size:30px}
-.cscreen .endrow{margin-top:12px}
-.cq{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:11px 13px 9px;margin-top:8px}
-.cq .qh{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:8px}
+.cscreen .endrow{margin-top:10px}
+.cq{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:9px 13px 7px;margin-top:6px}
+.cq .qh{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:6px}
 .cq h3{font:700 21px/1 var(--cond);margin:0}
 .cq .qh span{font-size:13px;color:var(--ink3)}
 .cq .cbtns{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
-.cq .cbtns button{height:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink2);font:700 21px/1 var(--cond);font-variant-numeric:tabular-nums}
+.cq .cbtns button{height:40px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink2);font:700 21px/1 var(--cond);font-variant-numeric:tabular-nums}
 .cq .cbtns button.on{background:var(--accent);border-color:var(--accent);color:#111}
-.cq .ends{display:flex;justify-content:space-between;margin-top:5px;font-size:12.5px;color:var(--ink3)}
+.cq .cbtns.two{grid-template-columns:62px 62px;flex:none}
+.cq.cn{padding:9px 13px}
+.cq .nrow{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.cq .nrow span{display:block;font-size:13px;color:var(--ink3);margin-top:3px}
+.cq .cbtns.two button{font:600 17px/1 var(--sans)}
+.nigin{display:block;width:100%;height:44px;margin-top:8px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:0 12px;font-size:16px}
+.nigin:focus{outline:none;border-color:var(--ink2)}
+.cline .nig{color:#ffb547}
+.cq .ends{display:flex;justify-content:space-between;margin-top:3px;font-size:12.5px;color:var(--ink3)}
 .btn.bare{border:none;background:none;color:var(--ink3);margin-top:4px}
 .cedit{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;text-align:left;background:none;border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:0 0 12px}
 .cedit .cline{margin-top:0}
@@ -660,9 +668,10 @@ async function loadLastBackup(){
 }
 async function signOut(){ try { await SB.auth.signOut(); } catch(e){} location.reload(); }
 
-const APP_VERSION = "1.6.0"; // raise with every update, and add an entry to CHANGELOG
+const APP_VERSION = "1.7.0"; // raise with every update, and add an entry to CHANGELOG
 /* ---------- what's new: shown once after an update (never on a fresh install) ---------- */
 const CHANGELOG = [
+  {v: "1.7.0", items: ["Check-in: new Aches or niggles question. Tap Yes to note what's bothering you; it shows in History next to the ratings."]},
   {v: "1.6.0", items: ["After each update, this screen shows what changed, once.", "Tap the version number at the bottom of Programs to see every change."]},
   {v: "1.5.1", items: ["Sets per muscle in a program: plain bars, yellow for what's planned."]},
   {v: "1.5.0", items: ["Each program shows its sets per muscle for a normal week, updating live while you edit it.", "History is grouped by week. Tap a week to see done vs planned sets per muscle.", "Progress now only has your lifts and the program comparison."]},
@@ -1009,11 +1018,16 @@ function renderCheckinScreen(){
     CHECKS.map(q => `<section class="cq"><div class="qh"><h3>${q.name}</h3><span>${q.when}</span></div>
       <div class="cbtns" role="group" aria-label="${q.name}">${[1,2,3,4,5].map(v => `<button class="${r[q.k] === v ? "on" : ""}" data-act="rate" data-k="${q.k}" data-v="${v}" aria-pressed="${r[q.k] === v}">${v}</button>`).join("")}</div>
       <div class="ends"><span>1&nbsp;${q.lo}</span><span>5&nbsp;${q.hi}</span></div></section>`).join("") +
+    `<section class="cq cn"><div class="nrow"><div><h3>Aches or niggles</h3><span>Anything bothering you?</span></div>
+      <div class="cbtns two" role="group" aria-label="Aches or niggles"><button class="${c.nig === "no" ? "on" : ""}" data-act="nig" data-v="no" aria-pressed="${c.nig === "no"}">No</button><button class="${c.nig === "yes" ? "on" : ""}" data-act="nig" data-v="yes" aria-pressed="${c.nig === "yes"}">Yes</button></div></div>
+      ${c.nig === "yes" ? `<input class="nigin" data-cf="niggles" value="${esc(r.niggles || "")}" placeholder="e.g. left knee a bit funky" aria-label="What's bothering you">` : ""}</section>` +
     `<div class="row endrow">
       <button class="btn ghost" data-act="checkinSkip">${starting ? "Skip" : "Cancel"}</button>
       <button class="btn primary" data-act="checkinGo">${starting ? "Start workout" : "Save"}</button></div></div>`;
 }
-const checkinLine = s => { const r = s.ready || {}; const parts = CHECKS.filter(c => r[c.k] != null); return parts.length ? `<div class="cline">${parts.map(c => `<span>${c.name} <b>${r[c.k]}</b></span>`).join("")}</div>` : ""; };
+const checkinLine = s => { const r = s.ready || {}; const parts = CHECKS.filter(c => r[c.k] != null);
+  const nig = r.niggles && r.niggles.trim() ? `<span class="nig">Niggle: ${esc(r.niggles.trim())}</span>` : "";
+  return parts.length || nig ? `<div class="cline">${parts.map(c => `<span>${c.name} <b>${r[c.k]}</b></span>`).join("")}${nig}</div>` : ""; };
 function renderEditor(s){
   if (!s) { S.editingId = null; return renderStart(); }
   const past = s.status !== "active";
@@ -1360,11 +1374,17 @@ document.addEventListener("click", async e => {
     b.parentElement.querySelectorAll("button").forEach(x => { const on = r[k] === +x.dataset.v; x.classList.toggle("on", on); x.setAttribute("aria-pressed", on); });
     return;
   }
-  if (act === "checkinEdit" && s) { S.checkin = {mode: "edit", id: s.id, ready: Object.assign({}, s.ready)}; render(); window.scrollTo(0,0); return; }
+  if (act === "checkinEdit" && s) { const rd = Object.assign({}, s.ready); S.checkin = {mode: "edit", id: s.id, ready: rd, nig: rd.niggles ? "yes" : (Object.keys(rd).length ? "no" : null)}; render(); window.scrollTo(0,0); return; }
+  if (act === "nig" && S.checkin) {
+    const c = S.checkin, v = b.dataset.v; c.nig = c.nig === v ? null : v;
+    if (c.nig !== "yes") delete c.ready.niggles;
+    render(); if (c.nig === "yes") { const inp = $("#view .nigin"); if (inp) inp.focus(); } return;
+  }
   if (act === "checkinBack") { S.previewDay = S.checkin.day; S.checkin = null; render(); return; }
   if (act === "checkinSkip" || act === "checkinGo") {
     const c = S.checkin; S.checkin = null; if (!c) return;
     const ready = act === "checkinGo" ? c.ready : {};
+    if (ready.niggles != null && !String(ready.niggles).trim()) delete ready.niggles; else if (ready.niggles) ready.niggles = String(ready.niggles).trim();
     if (c.mode === "start") { if (!activeSession()) startSession(c.day, {date: c.date, ready}); else render(); return; }
     const es = S.sessions.get(c.id);
     if (es && act === "checkinGo") { if (Object.keys(ready).length) es.ready = ready; else delete es.ready; queueSave(es); }
@@ -1553,6 +1573,7 @@ document.addEventListener("click", async e => {
 });
 document.addEventListener("input", e => {
   if (S.pb && e.target.dataset.pf) { pbInput(e.target); return; }
+  if (S.checkin && e.target.dataset.cf === "niggles") { S.checkin.ready.niggles = e.target.value; return; }
   if (e.target.closest && e.target.closest(".notebox")) e.target.closest(".notebox").classList.toggle("has", /\S/.test(e.target.value));
   const t = e.target, f = t.dataset.f; if (!f) return;
   if (t.tagName === "TEXTAREA") autosize(t);
