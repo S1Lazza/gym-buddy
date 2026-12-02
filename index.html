@@ -668,9 +668,10 @@ async function loadLastBackup(){
 }
 async function signOut(){ try { await SB.auth.signOut(); } catch(e){} location.reload(); }
 
-const APP_VERSION = "1.7.0"; // raise with every update, and add an entry to CHANGELOG
+const APP_VERSION = "1.7.1"; // raise with every update, and add an entry to CHANGELOG
 /* ---------- what's new: shown once after an update (never on a fresh install) ---------- */
 const CHANGELOG = [
+  {v: "1.7.1", items: ["The check-in question now covers pain too: Aches, niggles or pain."]},
   {v: "1.7.0", items: ["Check-in: new Aches or niggles question. Tap Yes to note what's bothering you; it shows in History next to the ratings."]},
   {v: "1.6.0", items: ["After each update, this screen shows what changed, once.", "Tap the version number at the bottom of Programs to see every change."]},
   {v: "1.5.1", items: ["Sets per muscle in a program: plain bars, yellow for what's planned."]},
@@ -1018,15 +1019,15 @@ function renderCheckinScreen(){
     CHECKS.map(q => `<section class="cq"><div class="qh"><h3>${q.name}</h3><span>${q.when}</span></div>
       <div class="cbtns" role="group" aria-label="${q.name}">${[1,2,3,4,5].map(v => `<button class="${r[q.k] === v ? "on" : ""}" data-act="rate" data-k="${q.k}" data-v="${v}" aria-pressed="${r[q.k] === v}">${v}</button>`).join("")}</div>
       <div class="ends"><span>1&nbsp;${q.lo}</span><span>5&nbsp;${q.hi}</span></div></section>`).join("") +
-    `<section class="cq cn"><div class="nrow"><div><h3>Aches or niggles</h3><span>Anything bothering you?</span></div>
-      <div class="cbtns two" role="group" aria-label="Aches or niggles"><button class="${c.nig === "no" ? "on" : ""}" data-act="nig" data-v="no" aria-pressed="${c.nig === "no"}">No</button><button class="${c.nig === "yes" ? "on" : ""}" data-act="nig" data-v="yes" aria-pressed="${c.nig === "yes"}">Yes</button></div></div>
-      ${c.nig === "yes" ? `<input class="nigin" data-cf="niggles" value="${esc(r.niggles || "")}" placeholder="e.g. left knee a bit funky" aria-label="What's bothering you">` : ""}</section>` +
+    `<section class="cq cn"><div class="nrow"><div><h3>Aches, niggles or pain</h3><span>Anything bothering you?</span></div>
+      <div class="cbtns two" role="group" aria-label="Aches, niggles or pain"><button class="${c.nig === "no" ? "on" : ""}" data-act="nig" data-v="no" aria-pressed="${c.nig === "no"}">No</button><button class="${c.nig === "yes" ? "on" : ""}" data-act="nig" data-v="yes" aria-pressed="${c.nig === "yes"}">Yes</button></div></div>
+      ${c.nig === "yes" ? `<input class="nigin" data-cf="niggles" value="${esc(r.niggles || "")}" placeholder="e.g. left knee a bit funky, sharp pain in the shoulder" aria-label="What's bothering you">` : ""}</section>` +
     `<div class="row endrow">
       <button class="btn ghost" data-act="checkinSkip">${starting ? "Skip" : "Cancel"}</button>
       <button class="btn primary" data-act="checkinGo">${starting ? "Start workout" : "Save"}</button></div></div>`;
 }
 const checkinLine = s => { const r = s.ready || {}; const parts = CHECKS.filter(c => r[c.k] != null);
-  const nig = r.niggles && r.niggles.trim() ? `<span class="nig">Niggle: ${esc(r.niggles.trim())}</span>` : "";
+  const nig = r.niggles && r.niggles.trim() ? `<span class="nig">Aches/pain: ${esc(r.niggles.trim())}</span>` : "";
   return parts.length || nig ? `<div class="cline">${parts.map(c => `<span>${c.name} <b>${r[c.k]}</b></span>`).join("")}${nig}</div>` : ""; };
 function renderEditor(s){
   if (!s) { S.editingId = null; return renderStart(); }
